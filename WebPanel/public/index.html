@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>ARK Panel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="login-screen" class="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="dino-icon">🦕</span>
+      <h1>ARK Panel</h1>
+    </div>
+    <div class="form-group">
+      <label data-he="שם משתמש" data-en="Username"></label>
+      <input type="text" id="login-user" autocomplete="username" placeholder="">
+    </div>
+    <div class="form-group">
+      <label data-he="סיסמה" data-en="Password"></label>
+      <input type="password" id="login-pass" autocomplete="current-password" placeholder="">
+    </div>
+    <button class="btn btn-primary full-width" onclick="doLogin()" data-he="התחבר" data-en="Login"></button>
+    <div id="login-error" class="error-msg hidden" data-he="שם משתמש או סיסמה שגויים" data-en="Invalid credentials"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="header">
+    <div class="header-left">
+      <span class="dino-icon">🦕</span>
+      <span class="header-title">ARK Panel</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-sm btn-outline" onclick="toggleLang()" id="lang-btn">EN</button>
+      <button class="btn btn-sm btn-outline" onclick="showBroadcastAll()" data-he="שידור לכולם" data-en="Broadcast All"></button>
+      <button class="btn btn-sm btn-danger" onclick="logout()" data-he="יציאה" data-en="Logout"></button>
+    </div>
+  </header>
+
+  <div class="main-content">
+
+    <!-- Broadcast All Banner -->
+    <div id="broadcast-panel" class="broadcast-panel hidden">
+      <div class="broadcast-inner">
+        <input type="text" id="broadcast-input" placeholder="" data-he-placeholder="הודעה לכל השרתים..." data-en-placeholder="Message to all servers...">
+        <button class="btn btn-primary" onclick="sendBroadcastAll()" data-he="שלח לכולם" data-en="Send to All"></button>
+        <button class="btn btn-outline" onclick="hideBroadcastAll()" data-he="ביטול" data-en="Cancel"></button>
+      </div>
+    </div>
+
+    <!-- Servers Grid -->
+    <div class="section-title" data-he="שרתי הקלאסטר" data-en="Cluster Servers"></div>
+    <div id="servers-grid" class="servers-grid">
+      <div class="loading" data-he="טוען שרתים..." data-en="Loading servers..."></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Server Detail Modal -->
+<div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal(event)">
+  <div class="modal" id="server-modal">
+    <div class="modal-header">
+      <span id="modal-title"></span>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="tab-btn active" data-tab="console" onclick="switchTab('console')" data-he="קונסולה" data-en="Console"></button>
+      <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')" data-he="לוגים" data-en="Logs"></button>
+      <button class="tab-btn" data-tab="actions" onclick="switchTab('actions')" data-he="פעולות" data-en="Actions"></button>
+    </div>
+
+    <!-- Console Tab -->
+    <div id="tab-console" class="tab-content active">
+      <div class="rcon-area">
+        <div id="rcon-output" class="rcon-output"></div>
+        <div class="rcon-input-row">
+          <input type="text" id="rcon-input" data-he-placeholder="פקודת RCON..." data-en-placeholder="RCON command..." onkeydown="if(event.key==='Enter') sendRcon()">
+          <button class="btn btn-primary" onclick="sendRcon()" data-he="שלח" data-en="Send"></button>
+        </div>
+        <div class="quick-cmds">
+          <span class="quick-label" data-he="מהיר:" data-en="Quick:"></span>
+          <button class="quick-btn" onclick="quickCmd('listplayers')">ListPlayers</button>
+          <button class="quick-btn" onclick="quickCmd('saveworld')">SaveWorld</button>
+          <button class="quick-btn" onclick="quickCmd('getgamelog')">GameLog</button>
+          <button class="quick-btn" onclick="quickRcon('broadcast ')">Broadcast</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logs Tab -->
+    <div id="tab-logs" class="tab-content hidden">
+      <div class="log-controls">
+        <label class="toggle-label">
+          <input type="checkbox" id="log-follow" checked onchange="toggleFollow()">
+          <span data-he="עקוב אחרי הסוף" data-en="Follow tail"></span>
+        </label>
+        <button class="btn btn-sm btn-outline" onclick="clearLog()" data-he="נקה" data-en="Clear"></button>
+      </div>
+      <div id="log-output" class="log-output"></div>
+    </div>
+
+    <!-- Actions Tab -->
+    <div id="tab-actions" class="tab-content hidden">
+      <div class="actions-grid">
+        <button class="action-btn action-start" onclick="serverAction('start')">
+          <span class="action-icon">▶</span>
+          <span data-he="הפעל" data-en="Start"></span>
+        </button>
+        <button class="action-btn action-stop" onclick="serverAction('stop')">
+          <span class="action-icon">■</span>
+          <span data-he="כבה" data-en="Stop"></span>
+        </button>
+        <button class="action-btn action-restart" onclick="serverAction('restart')">
+          <span class="action-icon">↺</span>
+          <span data-he="הפעל מחדש" data-en="Restart"></span>
+        </button>
+        <button class="action-btn action-save" onclick="quickCmd('saveworld')">
+          <span class="action-icon">💾</span>
+          <span data-he="שמור עולם" data-en="Save World"></span>
+        </button>
+      </div>
+      <div class="broadcast-section">
+        <h3 data-he="שידור הודעה לשרת" data-en="Broadcast to Server"></h3>
+        <div class="broadcast-row">
+          <input type="text" id="single-broadcast" data-he-placeholder="הודעה..." data-en-placeholder="Message...">
+          <button class="btn btn-primary" onclick="sendSingleBroadcast()" data-he="שלח" data-en="Send"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-status" class="modal-status"></div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

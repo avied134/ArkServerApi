@@ -1,0 +1,42 @@
+{
+  "webPanel": {
+    "port": 8080,
+    "username": "admin",
+    "password": "CHANGE_THIS_PASSWORD",
+    "sessionSecret": "CHANGE_THIS_SECRET_KEY"
+  },
+  "servers": [
+    {
+      "id": "island",
+      "name": "The Island",
+      "nameHe": "האי",
+      "map": "TheIsland",
+      "rcon": {
+        "host": "127.0.0.1",
+        "port": 27020,
+        "password": "rcon_password_here"
+      },
+      "process": {
+        "executable": "C:\\ARK\\ShooterGame\\Binaries\\Win64\\ShooterGameServer.exe",
+        "args": "TheIsland?SessionName=MyCluster?RCONEnabled=True?RCONPort=27020?ServerAdminPassword=admin123 -server -log"
+      },
+      "logFile": "C:\\ARK\\ShooterGame\\Saved\\Logs\\ShooterGame.log"
+    },
+    {
+      "id": "ragnarok",
+      "name": "Ragnarok",
+      "nameHe": "רגנרוק",
+      "map": "Ragnarok",
+      "rcon": {
+        "host": "127.0.0.1",
+        "port": 27021,
+        "password": "rcon_password_here"
+      },
+      "process": {
+        "executable": "C:\\ARK\\ShooterGame\\Binaries\\Win64\\ShooterGameServer.exe",
+        "args": "Ragnarok?SessionName=MyCluster?RCONEnabled=True?RCONPort=27021?ServerAdminPassword=admin123 -server -log"
+      },
+      "logFile": "C:\\ARK\\ShooterGame\\Saved\\Logs\\ShooterGame.log"
+    }
+  ]
+}
