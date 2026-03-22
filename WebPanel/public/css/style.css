@@ -56,6 +56,19 @@ body.ltr { direction: ltr; }
 .login-logo h1 { font-size: 24px; font-weight: 700; color: var(--accent); }
 .dino-icon { font-size: 48px; display: block; margin-bottom: 8px; }
 
+/* Logo image — scales to fit, never crops or distorts */
+.login-logo-img {
+  display: block;
+  margin: 0 auto 12px;
+  max-width: 200px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+/* Hide fallback dino when real logo loads */
+.login-logo-img:not([style*="display:none"]) ~ #fallback-dino { display: none; }
+
 .form-group { margin-bottom: 16px; }
 .form-group label {
   display: block;
@@ -98,6 +111,16 @@ body.ltr { direction: ltr; }
 .header-left { display: flex; align-items: center; gap: 8px; }
 .header-left .dino-icon { font-size: 24px; display: inline; }
 .header-title { font-size: 18px; font-weight: 700; color: var(--accent); }
+
+/* Header logo — fixed height, never distorted */
+.header-logo-img {
+  height: 36px;
+  max-width: 120px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.header-logo-img:not([style*="display:none"]) ~ .header-dino-fallback { display: none; }
 .header-right { display: flex; align-items: center; gap: 8px; }
 
 /* ── Buttons ───────────────────────────────────────────── */
